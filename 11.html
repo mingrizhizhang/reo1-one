@@ -1,0 +1,701 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>小梨的年度美照日记</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <script>
+        // 配置可爱风主题
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        sweet: '#FF9EBB',    // 甜粉
+                        cream: '#FFF0F5',    // 奶白
+                        mint: '#E0FFEF',     // 薄荷绿
+                        lemon: '#FFF9D7',    // 柠檬黄
+                        berry: '#D9B3FF',    // 莓果紫
+                        sky: '#E6F7FF',      // 天空蓝
+                    },
+                    fontFamily: {
+                        cute: ['"Comic Sans MS"', '"Bubblegum Sans"', 'cursive'],
+                    },
+                    boxShadow: {
+                        'photo': '0 6px 12px rgba(255, 158, 187, 0.3)',
+                        'photo-hover': '0 10px 20px rgba(255, 158, 187, 0.5)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .text-shadow-cute {
+                text-shadow: 2px 2px 4px rgba(255, 158, 187, 0.4);
+            }
+            .transition-cute {
+                transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            }
+            .bg-dot {
+                background-image: radial-gradient(#FF9EBB 2px, transparent 2px);
+                background-size: 30px 30px;
+            }
+            .float {
+                animation: float 3s ease-in-out infinite;
+            }
+            .scale-hover {
+                transition: transform 0.3s ease;
+            }
+            .scale-hover:hover {
+                transform: scale(1.03);
+            }
+            .timeline-line {
+                @apply absolute left-1/2 transform -translate-x-1/2 h-full w-1 bg-sweet/30;
+            }
+            .timeline-dot {
+                @apply absolute left-1/2 transform -translate-x-1/2 w-6 h-6 rounded-full bg-sweet border-4 border-cream z-10;
+            }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px); }
+            50% { transform: translateY(-8px); }
+            100% { transform: translateY(0px); }
+        }
+
+        /* 全局样式 */
+        html {
+            scroll-behavior: smooth;
+        }
+        body {
+            font-family: 'Comic Sans MS', 'Bubblegum Sans', cursive;
+            background-color: #FFFDFE;
+        }
+        .section-cute {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .section-cute.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .photo-card {
+            @apply bg-white rounded-2xl overflow-hidden shadow-photo transition-cute hover:shadow-photo-hover scale-hover;
+        }
+        .decor {
+            pointer-events: none;
+        }
+        /* 相册过滤 */
+        .filter-btn.active {
+            @apply bg-sweet text-white;
+        }
+        /* 照片查看器 */
+        #photo-viewer {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease, visibility 0.3s ease;
+        }
+        #photo-viewer.active {
+            opacity: 1;
+            visibility: visible;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav id="navbar" class="fixed w-full z-50 transition-cute bg-transparent">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="#home" class="text-2xl font-bold text-white text-shadow-cute flex items-center float">
+                <i class="fa fa-camera-retro text-sweet mr-2"></i> 小梨的美照日记
+            </a>
+            
+            <!-- 桌面导航 -->
+            <div class="hidden md:flex space-x-6">
+                <a href="#home" class="text-white hover:text-lemon transition-cute text-lg">首页</a>
+                <a href="#timeline" class="text-white hover:text-lemon transition-cute text-lg">时间轴</a>
+                <a href="#albums" class="text-white hover:text-lemon transition-cute text-lg">分类相册</a>
+                <a href="#favorites" class="text-white hover:text-lemon transition-cute text-lg">珍藏时刻</a>
+            </div>
+            
+            <!-- 移动端菜单按钮 -->
+            <button id="menu-toggle" class="md:hidden text-white text-2xl bg-sweet/80 p-2 rounded-full shadow-photo">
+                <i class="fa fa-bars"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div id="mobile-menu" class="md:hidden hidden bg-cream rounded-b-3xl shadow-photo mx-4 mt-2">
+            <div class="container mx-auto px-4 py-4 flex flex-col space-y-4">
+                <a href="#home" class="text-berry hover:text-sweet transition-cute py-2 text-lg flex items-center">
+                    <i class="fa fa-home mr-3"></i> 首页
+                </a>
+                <a href="#timeline" class="text-berry hover:text-sweet transition-cute py-2 text-lg flex items-center">
+                    <i class="fa fa-history mr-3"></i> 时间轴
+                </a>
+                <a href="#albums" class="text-berry hover:text-sweet transition-cute py-2 text-lg flex items-center">
+                    <i class="fa fa-th mr-3"></i> 分类相册
+                </a>
+                <a href="#favorites" class="text-berry hover:text-sweet transition-cute py-2 text-lg flex items-center">
+                    <i class="fa fa-heart mr-3"></i> 珍藏时刻
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 首页/封面区域 -->
+    <section id="home" class="relative h-screen flex items-center justify-center overflow-hidden bg-dot">
+        <div class="absolute inset-0 z-0">
+            <img src="https://picsum.photos/id/177/1920/1080" alt="粉色系可爱背景，有云朵和光斑" class="w-full h-full object-cover opacity-90">
+            <div class="absolute inset-0 bg-gradient-to-b from-sweet/30 to-mint/20"></div>
+        </div>
+        
+        <!-- 可爱装饰元素 -->
+        <div class="decor absolute top-10 left-10 text-sweet text-3xl opacity-70 float"><i class="fa fa-heart"></i></div>
+        <div class="decor absolute top-20 right-15 text-berry text-2xl opacity-70 float" style="animation-delay: 0.5s;"><i class="fa fa-star"></i></div>
+        <div class="decor absolute bottom-20 left-20 text-lemon text-2xl opacity-70 float" style="animation-delay: 1s;"><i class="fa fa-sun-o"></i></div>
+        <div class="decor absolute bottom-10 right-10 text-mint text-3xl opacity-70 float" style="animation-delay: 1.5s;"><i class="fa fa-leaf"></i></div>
+        
+        <div class="container mx-auto px-4 z-10 text-center">
+            <h1 class="text-[clamp(2rem,6vw,4rem)] font-bold text-white mb-4 leading-tight text-shadow-cute opacity-0 transform translate-y-8" id="hero-title">
+                小梨的年度美照
+            </h1>
+            <p class="text-[clamp(1rem,3vw,1.5rem)] text-white mb-10 max-w-xl mx-auto text-shadow-cute opacity-0 transform translate-y-8" id="hero-subtitle" style="transition-delay: 0.3s">
+                记录一整年的美好瞬间 ✨
+            </p>
+            <a href="#timeline" class="inline-block bg-sweet hover:bg-sweet/90 text-white font-medium py-3 px-8 rounded-full transition-cute shadow-photo hover:shadow-photo-hover transform hover:-translate-y-2 opacity-0" id="hero-button" style="transition-delay: 0.6s">
+                开始浏览 <i class="fa fa-arrow-down ml-2"></i>
+            </a>
+        </div>
+        
+        <div class="absolute bottom-8 left-1/2 transform -translate-x-1/2 text-white animate-bounce">
+            <a href="#timeline" class="text-white hover:text-lemon transition-cute">
+                <i class="fa fa-angle-double-down text-3xl"></i>
+            </a>
+        </div>
+    </section>
+
+    <!-- 时间轴区域 -->
+    <section id="timeline" class="py-20 bg-cream section-cute">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-bold mb-4 text-sweet text-shadow-cute">年度美照时间轴</h2>
+                <div class="w-16 h-1 bg-sweet mx-auto rounded-full"></div>
+                <p class="text-lg mt-6 max-w-xl mx-auto text-gray-600">
+                    按时间顺序，回顾这一年的每一个精彩瞬间～
+                </p>
+            </div>
+            
+            <!-- 时间轴 -->
+            <div class="relative max-w-5xl mx-auto">
+                <!-- 时间轴线 -->
+                <div class="timeline-line"></div>
+                
+                <!-- 1月 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot" style="top: 0;"></div>
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 md:text-right mb-8 md:mb-0">
+                            <h3 class="text-2xl font-bold text-berry mb-3">一月 · 初雪记忆</h3>
+                            <p class="text-gray-600 mb-4">新年的第一场雪，在公园里拍了好多可爱的照片，戴着红色的围巾超有节日氛围～</p>
+                            <span class="inline-block bg-lemon text-berry px-4 py-1 rounded-full text-sm">冬季限定</span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12">
+                            <div class="photo-card cursor-pointer" data-img="https://picsum.photos/id/237/800/600" data-desc="初雪天在公园拍的照片，雪花落在头发上超浪漫～">
+                                <img src="https://picsum.photos/id/237/600/400" alt="冬季雪景照，穿着可爱的冬装" class="w-full h-64 object-cover">
+                                <div class="p-4">
+                                    <p class="text-gray-500 text-sm">2023.01.15 | 城市公园</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 4月 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot" style="top: 0;"></div>
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 order-2 md:order-1">
+                            <div class="photo-card cursor-pointer" data-img="https://picsum.photos/id/106/800/600" data-desc="和闺蜜一起赏樱，粉粉的樱花太适合拍照了～">
+                                <img src="https://picsum.photos/id/106/600/400" alt="春季樱花照，穿着浅色连衣裙" class="w-full h-64 object-cover">
+                                <div class="p-4">
+                                    <p class="text-gray-500 text-sm">2023.04.08 | 樱花公园</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12 mb-8 md:mb-0 order-1 md:order-2">
+                            <h3 class="text-2xl font-bold text-berry mb-3">四月 · 樱花浪漫</h3>
+                            <p class="text-gray-600 mb-4">春天来啦！和闺蜜一起去看樱花，粉色的花海太治愈了，拍了好多温柔的照片～</p>
+                            <span class="inline-block bg-mint text-berry px-4 py-1 rounded-full text-sm">春日限定</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 7月 -->
+                <div class="relative mb-24">
+                    <div class="timeline-dot" style="top: 0;"></div>
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 md:text-right mb-8 md:mb-0">
+                            <h3 class="text-2xl font-bold text-berry mb-3">七月 · 海边度假</h3>
+                            <p class="text-gray-600 mb-4">夏天当然要去海边啦！蓝天白云加上治愈的大海，穿着小裙子拍了好多元气满满的照片～</p>
+                            <span class="inline-block bg-sky text-berry px-4 py-1 rounded-full text-sm">夏日限定</span>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12">
+                            <div class="photo-card cursor-pointer" data-img="https://picsum.photos/id/1019/800/600" data-desc="海边日落时分拍的照片，夕阳把一切都染成了金色～">
+                                <img src="https://picsum.photos/id/1019/600/400" alt="海边度假照，穿着沙滩裙" class="w-full h-64 object-cover">
+                                <div class="p-4">
+                                    <p class="text-gray-500 text-sm">2023.07.20 | 海滨城市</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 10月 -->
+                <div class="relative">
+                    <div class="timeline-dot" style="top: 0;"></div>
+                    <div class="flex flex-col md:flex-row items-center">
+                        <div class="md:w-1/2 md:pr-12 order-2 md:order-1">
+                            <div class="photo-card cursor-pointer" data-img="https://picsum.photos/id/155/800/600" data-desc="枫叶谷的秋天太美了，暖色调的照片超有氛围感～">
+                                <img src="https://picsum.photos/id/155/600/400" alt="秋日枫叶照，穿着暖色毛衣" class="w-full h-64 object-cover">
+                                <div class="p-4">
+                                    <p class="text-gray-500 text-sm">2023.10.12 | 枫叶谷</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="md:w-1/2 md:pl-12 mb-8 md:mb-0 order-1 md:order-2">
+                            <h3 class="text-2xl font-bold text-berry mb-3">十月 · 秋日私语</h3>
+                            <p class="text-gray-600 mb-4">秋天的枫叶也太好看了吧！暖黄色的落叶配上温柔的阳光，拍出的照片超有氛围感～</p>
+                            <span class="inline-block bg-amber-100 text-berry px-4 py-1 rounded-full text-sm">秋日限定</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 分类相册区域 -->
+    <section id="albums" class="py-20 section-cute">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-bold mb-4 text-sweet text-shadow-cute">分类美照相册</h2>
+                <div class="w-16 h-1 bg-sweet mx-auto rounded-full"></div>
+                <p class="text-lg mt-6 max-w-xl mx-auto text-gray-600">
+                    按场景分类的美照合集，快来看看不同风格的我吧～
+                </p>
+            </div>
+            
+            <!-- 相册分类按钮 -->
+            <div class="flex flex-wrap justify-center gap-3 mb-12">
+                <button class="filter-btn active px-6 py-2 rounded-full bg-cream text-berry font-medium transition-cute hover:bg-sweet hover:text-white" data-filter="all">
+                    全部照片 <i class="fa fa-th-large ml-1"></i>
+                </button>
+                <button class="filter-btn px-6 py-2 rounded-full bg-cream text-berry font-medium transition-cute hover:bg-sweet hover:text-white" data-filter="daily">
+                    日常随拍 <i class="fa fa-coffee ml-1"></i>
+                </button>
+                <button class="filter-btn px-6 py-2 rounded-full bg-cream text-berry font-medium transition-cute hover:bg-sweet hover:text-white" data-filter="travel">
+                    旅行记忆 <i class="fa fa-plane ml-1"></i>
+                </button>
+                <button class="filter-btn px-6 py-2 rounded-full bg-cream text-berry font-medium transition-cute hover:bg-sweet hover:text-white" data-filter="celebration">
+                    节日庆典 <i class="fa fa-gift ml-1"></i>
+                </button>
+            </div>
+            
+            <!-- 照片网格 -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 max-w-6xl mx-auto">
+                <!-- 日常随拍 -->
+                <div class="photo-item" data-category="daily">
+                    <div class="photo-card cursor-pointer h-full flex flex-col" data-img="https://picsum.photos/id/64/800/1000" data-desc="周末在咖啡馆看书时拍的，阳光正好～">
+                        <img src="https://picsum.photos/id/64/600/800" alt="咖啡馆日常照" class="w-full h-64 object-cover flex-grow">
+                        <div class="p-4">
+                            <h4 class="font-bold text-berry mb-1">午后咖啡馆</h4>
+                            <p class="text-gray-500 text-sm">日常随拍 | 2023.05.14</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="photo-item" data-category="daily">
+                    <div class="photo-card cursor-pointer h-full flex flex-col" data-img="https://picsum.photos/id/26/800/1000" data-desc="家附近的小公园，傍晚散步时拍的～">
+                        <img src="https://picsum.photos/id/26/600/800" alt="公园散步照" class="w-full h-64 object-cover flex-grow">
+                        <div class="p-4">
+                            <h4 class="font-bold text-berry mb-1">傍晚散步</h4>
+                            <p class="text-gray-500 text-sm">日常随拍 | 2023.06.22</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 旅行记忆 -->
+                <div class="photo-item" data-category="travel">
+                    <div class="photo-card cursor-pointer h-full flex flex-col" data-img="https://picsum.photos/id/1036/800/1000" data-desc="山顶看日出，虽然早起但看到美景超值得！">
+                        <img src="https://picsum.photos/id/1036/600/800" alt="山顶日出照" class="w-full h-64 object-cover flex-grow">
+                        <div class="p-4">
+                            <h4 class="font-bold text-berry mb-1">山顶日出</h4>
+                            <p class="text-gray-500 text-sm">旅行记忆 | 2023.08.05</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="photo-item" data-category="travel">
+                    <div class="photo-card cursor-pointer h-full flex flex-col" data-img="https://picsum.photos/id/1039/800/1000" data-desc="古镇旅行，穿了旗袍很有氛围感～">
+                        <img src="https://picsum.photos/id/1039/600/800" alt="古镇旅行照" class="w-full h-64 object-cover flex-grow">
+                        <div class="p-4">
+                            <h4 class="font-bold text-berry mb-1">古镇风情</h4>
+                            <p class="text-gray-500 text-sm">旅行记忆 | 2023.09.18</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 节日庆典 -->
+                <div class="photo-item" data-category="celebration">
+                    <div class="photo-card cursor-pointer h-full flex flex-col" data-img="https://picsum.photos/id/1062/800/1000" data-desc="生日那天拍的，收到了好多礼物和祝福～">
+                        <img src="https://picsum.photos/id/1062/600/800" alt="生日照" class="w-full h-64 object-cover flex-grow">
+                        <div class="p-4">
+                            <h4 class="font-bold text-berry mb-1">生日惊喜</h4>
+                            <p class="text-gray-500 text-sm">节日庆典 | 2023.03.12</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="photo-item" data-category="celebration">
+                    <div class="photo-card cursor-pointer h-full flex flex-col" data-img="https://picsum.photos/id/1040/800/1000" data-desc="圣诞节和朋友们一起过，超开心！">
+                        <img src="https://picsum.photos/id/1040/600/800" alt="圣诞节照片" class="w-full h-64 object-cover flex-grow">
+                        <div class="p-4">
+                            <h4 class="font-bold text-berry mb-1">圣诞快乐</h4>
+                            <p class="text-gray-500 text-sm">节日庆典 | 2023.12.25</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 珍藏时刻 -->
+    <section id="favorites" class="py-20 bg-gradient-to-b from-cream to-white section-cute">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-[clamp(1.8rem,5vw,3rem)] font-bold mb-4 text-sweet text-shadow-cute">年度珍藏时刻</h2>
+                <div class="w-16 h-1 bg-sweet mx-auto rounded-full"></div>
+                <p class="text-lg mt-6 max-w-xl mx-auto text-gray-600">
+                    这一年最特别的几张照片，每一张都有特别的故事～
+                </p>
+            </div>
+            
+            <div class="max-w-6xl mx-auto">
+                <!-- 大图展示 -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-12">
+                    <div class="photo-card cursor-pointer" data-img="https://picsum.photos/id/1083/1000/800" data-desc="这是今年最满意的一张旅行照，在湖边拍的，阳光和角度都刚刚好～">
+                        <img src="https://picsum.photos/id/1083/800/600" alt="湖边风景照" class="w-full h-80 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-berry mb-2">湖边的午后</h3>
+                            <p class="text-gray-600">这张照片是在旅行时偶然拍到的，阳光透过树叶洒在湖面上，波光粼粼的样子太美了，一直作为我的手机壁纸～</p>
+                        </div>
+                    </div>
+                    
+                    <div class="photo-card cursor-pointer" data-img="https://picsum.photos/id/1074/1000/800" data-desc="和闺蜜们的年度旅行，这张合照我超喜欢！">
+                        <img src="https://picsum.photos/id/1074/800/600" alt="闺蜜合照" class="w-full h-80 object-cover">
+                        <div class="p-6">
+                            <h3 class="text-xl font-bold text-berry mb-2">闺蜜时光</h3>
+                            <p class="text-gray-600">和最好的朋友们一起去旅行拍的合照，虽然平时大家都很忙，但每年一次的旅行是我们不变的约定～</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 精选小图 -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="photo-card cursor-pointer" data-img="https://picsum.photos/id/1027/600/600" data-desc="春天的第一朵花，超有纪念意义～">
+                        <img src="https://picsum.photos/id/1027/400/400" alt="春季花朵照" class="w-full h-full aspect-square object-cover">
+                    </div>
+                    
+                    <div class="photo-card cursor-pointer" data-img="https://picsum.photos/id/1068/600/600" data-desc="第一次尝试做蛋糕，虽然样子一般但超好吃！">
+                        <img src="https://picsum.photos/id/1068/400/400" alt="自制蛋糕照" class="w-full h-full aspect-square object-cover">
+                    </div>
+                    
+                    <div class="photo-card cursor-pointer" data-img="https://picsum.photos/id/1059/600/600" data-desc="看到了超美的晚霞，随手拍下来～">
+                        <img src="https://picsum.photos/id/1059/400/400" alt="晚霞照片" class="w-full h-full aspect-square object-cover">
+                    </div>
+                    
+                    <div class="photo-card cursor-pointer" data-img="https://picsum.photos/id/1058/600/600" data-desc="领养了一只小猫咪，成为了我的新家人～">
+                        <img src="https://picsum.photos/id/1058/400/400" alt="猫咪照片" class="w-full h-full aspect-square object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 页脚 -->
+    <footer class="bg-berry/10 py-10">
+        <div class="container mx-auto px-4">
+            <div class="text-center">
+                <h3 class="text-2xl font-bold mb-4 text-berry flex items-center justify-center">
+                    <i class="fa fa-camera-retro text-sweet mr-2"></i> 小梨的美照日记
+                </h3>
+                <p class="text-gray-600 mb-6 max-w-md mx-auto">
+                    记录生活中的每一个美好瞬间，让回忆有迹可循 ✨
+                </p>
+                
+                <div class="flex justify-center space-x-4 mb-8">
+                    <a href="#" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-berry hover:bg-sweet hover:text-white transition-cute shadow-photo">
+                        <i class="fa fa-weixin"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-berry hover:bg-sweet hover:text-white transition-cute shadow-photo">
+                        <i class="fa fa-weibo"></i>
+                    </a>
+                    <a href="#" class="w-10 h-10 bg-white rounded-full flex items-center justify-center text-berry hover:bg-sweet hover:text-white transition-cute shadow-photo">
+                        <i class="fa fa-instagram"></i>
+                    </a>
+                </div>
+                
+                <p class="text-gray-500 text-sm">
+                    &copy; 2023 小梨的美照日记 | 记录一整年的美好
+                </p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 照片查看器 -->
+    <div id="photo-viewer" class="fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+        <button id="close-viewer" class="absolute top-6 right-6 text-white text-3xl hover:text-sweet transition-cute">
+            <i class="fa fa-times"></i>
+        </button>
+        <button id="prev-photo" class="absolute left-6 top-1/2 transform -translate-y-1/2 text-white text-4xl hover:text-sweet transition-cute">
+            <i class="fa fa-angle-left"></i>
+        </button>
+        <button id="next-photo" class="absolute right-6 top-1/2 transform -translate-y-1/2 text-white text-4xl hover:text-sweet transition-cute">
+            <i class="fa fa-angle-right"></i>
+        </button>
+        
+        <div class="max-w-5xl w-full">
+            <img id="viewer-img" src="" alt="大图预览" class="max-h-[80vh] mx-auto">
+            <p id="viewer-desc" class="text-white text-center mt-4 text-lg"></p>
+        </div>
+    </div>
+
+    <!-- 返回顶部按钮 -->
+    <button id="back-to-top" class="fixed bottom-8 right-8 bg-sweet hover:bg-sweet/90 text-white w-12 h-12 rounded-full flex items-center justify-center shadow-photo transition-cute transform hover:-translate-y-2 opacity-0 invisible z-40">
+        <i class="fa fa-arrow-up"></i>
+    </button>
+
+    <script>
+        // 页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            // 导航栏滚动效果
+            const navbar = document.getElementById('navbar');
+            const backToTop = document.getElementById('back-to-top');
+            
+            // 首页动画
+            setTimeout(() => {
+                document.getElementById('hero-title').classList.add('opacity-100', 'translate-y-0', 'transition-cute');
+            }, 300);
+            
+            setTimeout(() => {
+                document.getElementById('hero-subtitle').classList.add('opacity-100', 'translate-y-0', 'transition-cute');
+            }, 600);
+            
+            setTimeout(() => {
+                document.getElementById('hero-button').classList.add('opacity-100', 'transition-cute');
+            }, 900);
+            
+            // 监听滚动事件
+            window.addEventListener('scroll', function() {
+                // 导航栏样式变化
+                if (window.scrollY > 50) {
+                    navbar.classList.add('bg-cream', 'shadow-photo', 'py-2');
+                    navbar.classList.remove('bg-transparent', 'py-3');
+                    navbar.querySelectorAll('a').forEach(link => {
+                        link.classList.remove('text-white');
+                        link.classList.add('text-berry');
+                    });
+                    
+                    // 显示返回顶部按钮
+                    backToTop.classList.remove('opacity-0', 'invisible');
+                    backToTop.classList.add('opacity-100', 'visible');
+                } else {
+                    navbar.classList.remove('bg-cream', 'shadow-photo', 'py-2');
+                    navbar.classList.add('bg-transparent', 'py-3');
+                    navbar.querySelectorAll('a:not(.mobile-menu a)').forEach(link => {
+                        link.classList.add('text-white');
+                        link.classList.remove('text-berry');
+                    });
+                    
+                    // 隐藏返回顶部按钮
+                    backToTop.classList.add('opacity-0', 'invisible');
+                    backToTop.classList.remove('opacity-100', 'visible');
+                }
+                
+                // 滚动动画
+                animateOnScroll();
+            });
+            
+            // 移动端菜单切换
+            const menuToggle = document.getElementById('menu-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            menuToggle.addEventListener('click', function() {
+                mobileMenu.classList.toggle('hidden');
+                const icon = menuToggle.querySelector('i');
+                if (icon.classList.contains('fa-bars')) {
+                    icon.classList.remove('fa-bars');
+                    icon.classList.add('fa-times');
+                } else {
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                }
+            });
+            
+            // 关闭移动菜单（点击链接后）
+            const mobileLinks = mobileMenu.querySelectorAll('a');
+            mobileLinks.forEach(link => {
+                link.addEventListener('click', function() {
+                    mobileMenu.classList.add('hidden');
+                    const icon = menuToggle.querySelector('i');
+                    icon.classList.remove('fa-times');
+                    icon.classList.add('fa-bars');
+                });
+            });
+            
+            // 相册过滤功能
+            const filterBtns = document.querySelectorAll('.filter-btn');
+            const photoItems = document.querySelectorAll('.photo-item');
+            
+            filterBtns.forEach(btn => {
+                btn.addEventListener('click', function() {
+                    // 切换按钮状态
+                    filterBtns.forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const filter = this.getAttribute('data-filter');
+                    
+                    // 过滤照片
+                    photoItems.forEach(item => {
+                        if (filter === 'all' || item.getAttribute('data-category') === filter) {
+                            item.style.display = 'block';
+                            // 添加动画效果
+                            setTimeout(() => {
+                                item.style.opacity = '1';
+                                item.style.transform = 'scale(1)';
+                            }, 50);
+                        } else {
+                            item.style.opacity = '0';
+                            item.style.transform = 'scale(0.8)';
+                            setTimeout(() => {
+                                item.style.display = 'none';
+                            }, 300);
+                        }
+                    });
+                });
+            });
+            
+            // 照片查看器功能
+            const photoViewer = document.getElementById('photo-viewer');
+            const viewerImg = document.getElementById('viewer-img');
+            const viewerDesc = document.getElementById('viewer-desc');
+            const closeViewer = document.getElementById('close-viewer');
+            const prevPhoto = document.getElementById('prev-photo');
+            const nextPhoto = document.getElementById('next-photo');
+            
+            // 获取所有可点击的照片
+            const allPhotos = document.querySelectorAll('.photo-card.cursor-pointer');
+            let currentPhotoIndex = 0;
+            
+            // 打开照片查看器
+            allPhotos.forEach((photo, index) => {
+                photo.addEventListener('click', function() {
+                    currentPhotoIndex = index;
+                    const imgSrc = this.getAttribute('data-img');
+                    const imgDesc = this.getAttribute('data-desc');
+                    
+                    viewerImg.src = imgSrc;
+                    viewerDesc.textContent = imgDesc;
+                    photoViewer.classList.add('active');
+                    document.body.style.overflow = 'hidden'; // 禁止背景滚动
+                });
+            });
+            
+            // 关闭照片查看器
+            closeViewer.addEventListener('click', function() {
+                photoViewer.classList.remove('active');
+                document.body.style.overflow = 'auto'; // 恢复背景滚动
+            });
+            
+            // 点击空白处关闭
+            photoViewer.addEventListener('click', function(e) {
+                if (e.target === photoViewer) {
+                    photoViewer.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            // 上一张/下一张照片
+            prevPhoto.addEventListener('click', function(e) {
+                e.stopPropagation();
+                currentPhotoIndex = (currentPhotoIndex - 1 + allPhotos.length) % allPhotos.length;
+                updateViewerPhoto();
+            });
+            
+            nextPhoto.addEventListener('click', function(e) {
+                e.stopPropagation();
+                currentPhotoIndex = (currentPhotoIndex + 1) % allPhotos.length;
+                updateViewerPhoto();
+            });
+            
+            // 键盘导航
+            document.addEventListener('keydown', function(e) {
+                if (!photoViewer.classList.contains('active')) return;
+                
+                if (e.key === 'Escape') {
+                    photoViewer.classList.remove('active');
+                    document.body.style.overflow = 'auto';
+                } else if (e.key === 'ArrowLeft') {
+                    currentPhotoIndex = (currentPhotoIndex - 1 + allPhotos.length) % allPhotos.length;
+                    updateViewerPhoto();
+                } else if (e.key === 'ArrowRight') {
+                    currentPhotoIndex = (currentPhotoIndex + 1) % allPhotos.length;
+                    updateViewerPhoto();
+                }
+            });
+            
+            // 更新查看器照片
+            function updateViewerPhoto() {
+                const imgSrc = allPhotos[currentPhotoIndex].getAttribute('data-img');
+                const imgDesc = allPhotos[currentPhotoIndex].getAttribute('data-desc');
+                
+                viewerImg.style.opacity = '0';
+                setTimeout(() => {
+                    viewerImg.src = imgSrc;
+                    viewerDesc.textContent = imgDesc;
+                    viewerImg.style.opacity = '1';
+                }, 300);
+            }
+            
+            // 返回顶部功能
+            backToTop.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+            
+            // 初始检查动画元素
+            animateOnScroll();
+        });
+        
+        // 滚动动画
+        function animateOnScroll() {
+            const sections = document.querySelectorAll('.section-cute');
+            
+            sections.forEach(section => {
+                const sectionTop = section.getBoundingClientRect().top;
+                const windowHeight = window.innerHeight;
+                
+                if (sectionTop < windowHeight * 0.85) {
+                    section.classList.add('active');
+                }
+            });
+        }
+    </script>
+</body>
+</html>
+    
